@@ -1,0 +1,41 @@
+# Artefactos del modelo: se copian desde proyecto_pd, no se versionan
+/models/*
+!/models/.gitkeep
+
+# Logs de la API
+/logs/*
+!/logs/.gitkeep
+*.log
+
+# Variables de entorno
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Herramientas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Postman (workspace local)
+.postman/
+postman/
