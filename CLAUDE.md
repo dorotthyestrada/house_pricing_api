@@ -12,7 +12,7 @@ API (FastAPI) para generar **predicciones en línea** de `SalePrice` del dataset
   - `POST /saludar`: ejemplo. Recibe `{"name": ...}` y devuelve `mensaje` y `fecha_hora`.
   - `POST /predict_one_row`: predicción de una casa. Recibe las 80 columnas crudas de `test.csv` y devuelve `uuid` (UUID4 nuevo por solicitud), `SalePrice` (USD) y `timestamp` (momento de la solicitud, `AAAA-MM-DD HH:MM:SS`).
 - Aún **no** hay: `/health`, predicción por lotes, control de rango coherente, errores propios, logging a archivo en `logs/` ni pruebas.
-- El repositorio git está en la rama `main`, **sin commits**. Su remoto `origin` es https://github.com/dorotthyestrada/house_pricing_api (público y vacío).
+- Git: `main` tiene el commit de la estructura inicial; los endpoints están en la rama `feature/predict-one-row` (ambas subidas a `origin`, https://github.com/dorotthyestrada/house_pricing_api, público). Falta el pull request de `feature/predict-one-row` a `main`.
 - No hay un entorno propio creado. Para ejecutar código se puede usar el del proyecto de I+D, que tiene las mismas versiones fijadas en `requirements.txt` salvo `httpx`, que no está instalado: `C:\Users\doty_\anaconda3\envs\env_house_pricing\python.exe`.
 
 **Pendientes a confirmar con la usuaria antes de implementar:** `GET /health`, control de rango coherente, códigos de error, logging a archivo y pruebas (`TestClient` requiere `httpx`, que no está en el entorno).
