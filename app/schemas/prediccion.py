@@ -1,4 +1,4 @@
-"""Esquemas de entrada y salida del endpoint ``/predict_one_row``."""
+"""Esquemas de entrada y salida de ``/predict_one_row`` y ``/predict_multiple_rows``."""
 
 from uuid import UUID
 
@@ -82,6 +82,90 @@ EJEMPLO_CASA = {
     "Fence": "MnPrv",
     "MiscFeature": None,
     "MiscVal": 0,
+    "MoSold": 6,
+    "YrSold": 2010,
+    "SaleType": "WD",
+    "SaleCondition": "Normal",
+}
+
+# Segunda casa de ejemplo (segunda fila de test.csv) para /predict_multiple_rows.
+EJEMPLO_CASA_2 = {
+    "Id": 1462,
+    "MSSubClass": 20,
+    "MSZoning": "RL",
+    "LotFrontage": 81.0,
+    "LotArea": 14267,
+    "Street": "Pave",
+    "Alley": None,
+    "LotShape": "IR1",
+    "LandContour": "Lvl",
+    "Utilities": "AllPub",
+    "LotConfig": "Corner",
+    "LandSlope": "Gtl",
+    "Neighborhood": "NAmes",
+    "Condition1": "Norm",
+    "Condition2": "Norm",
+    "BldgType": "1Fam",
+    "HouseStyle": "1Story",
+    "OverallQual": 6,
+    "OverallCond": 6,
+    "YearBuilt": 1958,
+    "YearRemodAdd": 1958,
+    "RoofStyle": "Hip",
+    "RoofMatl": "CompShg",
+    "Exterior1st": "Wd Sdng",
+    "Exterior2nd": "Wd Sdng",
+    "MasVnrType": "BrkFace",
+    "MasVnrArea": 108.0,
+    "ExterQual": "TA",
+    "ExterCond": "TA",
+    "Foundation": "CBlock",
+    "BsmtQual": "TA",
+    "BsmtCond": "TA",
+    "BsmtExposure": "No",
+    "BsmtFinType1": "ALQ",
+    "BsmtFinSF1": 923,
+    "BsmtFinType2": "Unf",
+    "BsmtFinSF2": 0,
+    "BsmtUnfSF": 406,
+    "TotalBsmtSF": 1329,
+    "Heating": "GasA",
+    "HeatingQC": "TA",
+    "CentralAir": "Y",
+    "Electrical": "SBrkr",
+    "1stFlrSF": 1329,
+    "2ndFlrSF": 0,
+    "LowQualFinSF": 0,
+    "GrLivArea": 1329,
+    "BsmtFullBath": 0,
+    "BsmtHalfBath": 0,
+    "FullBath": 1,
+    "HalfBath": 1,
+    "BedroomAbvGr": 3,
+    "KitchenAbvGr": 1,
+    "KitchenQual": "Gd",
+    "TotRmsAbvGrd": 6,
+    "Functional": "Typ",
+    "Fireplaces": 0,
+    "FireplaceQu": None,
+    "GarageType": "Attchd",
+    "GarageYrBlt": 1958.0,
+    "GarageFinish": "Unf",
+    "GarageCars": 1,
+    "GarageArea": 312,
+    "GarageQual": "TA",
+    "GarageCond": "TA",
+    "PavedDrive": "Y",
+    "WoodDeckSF": 393,
+    "OpenPorchSF": 36,
+    "EnclosedPorch": 0,
+    "3SsnPorch": 0,
+    "ScreenPorch": 0,
+    "PoolArea": 0,
+    "PoolQC": None,
+    "Fence": None,
+    "MiscFeature": "Gar2",
+    "MiscVal": 12500,
     "MoSold": 6,
     "YrSold": 2010,
     "SaleType": "WD",
@@ -197,3 +281,18 @@ class PrediccionSalida(BaseModel):
     uuid: UUID = Field(..., examples=["3f2b8c1e-7a4d-4e9b-9c2a-1d5e6f7a8b9c"])
     SalePrice: float = Field(..., examples=[122000.0])
     timestamp: str = Field(..., examples=["2026-11-26 14:30:05"])
+
+
+class PrediccionFilaSalida(PrediccionSalida):
+    """Predicción de una casa en la respuesta de ``POST /predict_multiple_rows``.
+
+    La respuesta es una lista de estos objetos, en el mismo orden que las
+    casas de entrada. Cada fila tiene su propio ``uuid``; el ``timestamp``
+    es el de la solicitud, igual para todas.
+
+    Attributes:
+        prediccion_valida: ``True`` si ``SalePrice`` es un número finito dentro
+            del rango coherente de precios (ver ``app.core.config``).
+    """
+
+    prediccion_valida: bool = Field(..., examples=[True])

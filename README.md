@@ -2,7 +2,7 @@
 
 API para generar en línea predicciones del precio de venta (`SalePrice`) de casas del dataset **House Prices - Advanced Regression Techniques** (Kaggle). Usa el modelo ganador del proyecto de investigación y desarrollo `proyecto_pd`.
 
-> **Estado:** en desarrollo. Ya funciona la predicción de una casa (`POST /predict_one_row`). Ver [Endpoints](#endpoints).
+> **Estado:** en desarrollo. Ya funciona la predicción de una casa (`POST /predict_one_row`) y de varias a la vez (`POST /predict_multiple_rows`). Ver [Endpoints](#endpoints).
 
 ## Contenido
 
@@ -130,6 +130,7 @@ uvicorn app.main:app --reload
 | Método | Ruta | Descripción |
 |---|---|---|
 | `POST` | `/predict_one_row` | Predice `SalePrice` de una casa a partir de todas sus columnas |
+| `POST` | `/predict_multiple_rows` | Predice `SalePrice` de varias casas (de 1 a 1000) en una sola solicitud |
 | `POST` | `/saludar` | Ejemplo: devuelve un saludo con fecha y hora |
 
 ### `POST /predict_one_row`
@@ -162,6 +163,53 @@ uvicorn app.main:app --reload
     "timestamp": "2026-11-26 20:07:38"
 }
 ```
+
+### `POST /predict_multiple_rows`
+
+**Entrada:** un **arreglo JSON** de casas, directamente en el body (sin una clave que lo envuelva). Cada casa tiene el mismo formato que en `/predict_one_row`.
+
+```json
+[
+    {"Id": 1461, "MSSubClass": 20, "MSZoning": "RH", "...": "...", "SaleCondition": "Normal"},
+    {"Id": 1462, "MSSubClass": 20, "MSZoning": "RL", "...": "...", "SaleCondition": "Normal"}
+]
+```
+
+Validaciones de entrada (responden **422** e indican la casa y el campo con problema, por ejemplo `["body", 1, "GrLivArea"]`):
+
+- Se aceptan **de 1 a 1000 casas** por solicitud; una lista vacía o con más de 1000 casas se rechaza.
+- El body debe ser un arreglo: un objeto (por ejemplo `{"casas": [...]}`) o una casa suelta se rechazan.
+- Cada casa debe traer todas sus claves, con valores del tipo correcto o `null`.
+
+En `/docs` el cuerpo viene prellenado con dos casas de ejemplo (`Id` 1461 y 1462 de `test.csv`).
+
+**Salida:** un arreglo con una predicción por casa, **en el mismo orden de entrada**:
+
+- `uuid`: identificador único de cada predicción (uno distinto por casa).
+- `SalePrice`: precio estimado en dólares.
+- `timestamp`: fecha y hora de la solicitud (igual para todas las casas).
+- `prediccion_valida`: `true` si `SalePrice` es un número finito entre 10,000 y 2,000,000 USD. Las predicciones fuera de ese rango se devuelven con `false` y se registran como error en el log.
+
+```json
+[
+    {
+        "uuid": "5f488c7f-b6dc-47cb-b3f1-49e28f75a188",
+        "SalePrice": 121938.22,
+        "timestamp": "2026-12-03 18:46:04",
+        "prediccion_valida": true
+    },
+    {
+        "uuid": "d79b5098-871a-4515-8661-ad5acad53dab",
+        "SalePrice": 154217.47,
+        "timestamp": "2026-12-03 18:46:04",
+        "prediccion_valida": true
+    }
+]
+```
+
+Si el modelo no devuelve exactamente una predicción por casa, la API responde **500** con el detalle.
+
+El rango de precios coherente y los límites de casas por solicitud se configuran en `app/core/config.py`.
 
 ### `POST /saludar`
 
